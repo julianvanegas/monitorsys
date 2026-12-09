@@ -1,0 +1,27 @@
+# Unidad de systemd de monitorsysd. Se genera al compilar con la ruta de instalación.
+[Unit]
+Description=monitorsys: vigilancia de procesos con alertas por umbral
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=@CMAKE_INSTALL_FULL_SBINDIR@/monitorsysd
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+# Endurecimiento: el daemon solo lee /proc y /etc y escribe su archivo de PID en /run.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
